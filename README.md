@@ -1,6 +1,6 @@
 # Generación automática de remitos en Zoho Books
 
-Automatización en producción desde marzo de 2026 para Berta, agencia de marketing de Leones, Córdoba. Cada mes genera y envía los remitos de todos los clientes activos en Zoho Books a partir de una planilla de Google Sheets, sin que nadie toque nada.
+Automatización en producción desde marzo de 2026 para una agencia de marketing de Córdoba, Argentina. Cada mes genera y envía los remitos de todos los clientes activos en Zoho Books a partir de una planilla de Google Sheets, sin que nadie toque nada.
 
 | Métrica | Valor |
 |---------|-------|
@@ -23,7 +23,7 @@ assets/                             → captura del workflow
 
 ## El problema
 
-Berta factura un abono mensual fijo a cada cliente. Todos los meses la administrativa tenía que entrar a Zoho Books, elegir el cliente, cargar monto, descripción y fechas de vencimiento, guardar y marcar como enviado. Una vez por cliente, unas 29 veces por mes.
+La agencia factura un abono mensual fijo a cada cliente. Todos los meses la administrativa tenía que entrar a Zoho Books, elegir el cliente, cargar monto, descripción y fechas de vencimiento, guardar y marcar como enviado. Una vez por cliente, unas 29 veces por mes.
 
 Era un trabajo repetitivo, con riesgo de errores de tipeo, de olvidarse un cliente o de facturar dos veces el mismo período.
 
