@@ -1,0 +1,11 @@
+{
+  "name": "automatizacion-remitos",
+  "private": true,
+  "description": "Tests de la lógica de los nodos Code del workflow de remitos",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "luxon": "^3.5.0"
+  }
+}

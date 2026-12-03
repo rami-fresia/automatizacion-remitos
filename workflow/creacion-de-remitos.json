@@ -1,0 +1,769 @@
+{
+  "name": "Creacion De Remitos",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id",
+          "cachedResultName": "Remitos"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1322260104,
+          "mode": "list",
+          "cachedResultName": "Errores"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now.setZone('America/Argentina/Buenos_Aires').toFormat('yyyy-MM-dd HH:mm') }}",
+            "cliente_nombre": "={{ $json.cliente_nombre }}",
+            "contact_id": "={{ $json.contact_id }}",
+            "detalle_error": "={{ $json.detalle_error }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cliente_nombre",
+              "displayName": "cliente_nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "contact_id",
+              "displayName": "contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "detalle_error",
+              "displayName": "detalle_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Sheets - Errores de Datos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        480
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Service Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\n// Usamos una referencia más estable al ítem actual del bucle\nconst clienteData = $('Bucle por Cliente1').item.json;\n\n// VALIDACIÓN ROBUSTA: Si Zoho falla, response.estimate NO EXISTE.\nconst estimateId = response?.estimate?.estimate_id;\n\nif (!estimateId) {\n  return [{\n    json: {\n      contact_id: clienteData.contact_id,\n      cliente_nombre: clienteData.cliente_nombre,\n      monto: clienteData.monto,\n      descripcion_para_log: clienteData.descripcion_remito, \n      periodo_para_sheets: clienteData.periodo_para_sheets, // <--- PUENTE PARA EL ERROR\n      estado: \"ERROR\",\n      detalle_error: response?.message || response?.code || JSON.stringify(response) || \"Error desconocido en Zoho\"\n    }\n  }];\n}\n\n// Si llegamos acá, es porque Zoho creó el remito con éxito.\nreturn [{\n  json: {\n    contact_id: clienteData.contact_id,\n    cliente_nombre: clienteData.cliente_nombre,\n    monto: clienteData.monto,\n    descripcion_para_log: clienteData.descripcion_remito, \n    periodo_para_sheets: clienteData.periodo_para_sheets, // <--- PUENTE PARA EL ÉXITO\n    fecha_vencimiento_final: clienteData.fecha_vencimiento_final,\n    whatsapp: clienteData.whatsapp,\n    estimate_id: estimateId,\n    estimate_number: response.estimate.estimate_number || 'S/N',\n    estado: \"EXITO\"\n  }\n}];"
+      },
+      "name": "Extraer ID y Validar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.estado }}",
+              "value2": "EXITO"
+            }
+          ]
+        }
+      },
+      "name": "Evaluar Estado",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id",
+          "cachedResultName": "Remitos"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 692630869,
+          "mode": "list",
+          "cachedResultName": "Errores_API"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now.setZone('America/Argentina/Buenos_Aires').toFormat(\"dd 'de' MMMM 'de' yyyy HH:mm 'hs.'\") }}",
+            "cliente": "={{ $json.cliente_nombre }}",
+            "error": "={{ $json.detalle_error }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cliente",
+              "displayName": "cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Sheets - Log Errores API",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        192
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Service Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Clientes"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "periodo_facturado": "={{ $('Extraer ID y Validar').item.json.periodo_para_sheets }}",
+            "contact_id": "={{ $('Extraer ID y Validar').item.json.contact_id }}",
+            "descripcion_item": "={{ $('Extraer ID y Validar').item.json.descripcion_para_log }}"
+          },
+          "matchingColumns": [
+            "contact_id"
+          ],
+          "schema": [
+            {
+              "id": "contact_id",
+              "displayName": "contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cliente_nombre",
+              "displayName": "cliente_nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "monto",
+              "displayName": "monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "descripcion_item",
+              "displayName": "descripcion_item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha_vencimiento",
+              "displayName": "fecha_vencimiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "activo",
+              "displayName": "activo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Whatsapp",
+              "displayName": "Whatsapp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "periodo_facturado",
+              "displayName": "periodo_facturado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Sheets - Marcar Facturado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "googleApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Service Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id",
+          "cachedResultName": "Remitos"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Clientes"
+        },
+        "options": {}
+      },
+      "name": "Sheets - Leer Clientes1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -1568,
+        240
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Service Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = DateTime.now().setZone('America/Argentina/Buenos_Aires');\n// El remito se genera unos dias antes de fin de mes (dia 25), pero corresponde al dia 1 del mes siguiente.\nconst today = now.plus({ months: 1 }).startOf('month');\n\n// REGLA DE NEGOCIO: Cobro a mes vencido. Restamos 1 mes a la fecha actual de ejecución.\nconst mesFacturar = today.minus({ months: 1 });\nconst nombreMes = mesFacturar.setLocale('es').toFormat('LLLL').replace(/^\\w/, (c) => c.toUpperCase()); \n\n// TU NUEVO CANDADO LÓGICO Y ESTÉTICO (Ej: \"Marzo de 2026\")\nconst periodoFacturadoStr = `${nombreMes} de ${mesFacturar.year}`; \n\n// DESCRIPCIÓN PARA ZOHO (Ej: \"Servicio de marketing Marzo\")\nconst descripcionFinal = `Servicio de marketing ${nombreMes}`;\n\nconst resultados = [];\n\nfor (const item of $input.all()) {\n  const json = item.json;\n  const activo = String(json.activo || '').toUpperCase().trim();\n\n  // 1. Ignorar inactivos\n  if (activo !== 'TRUE') continue;\n\n  // 2. Evitar duplicados. Ahora compara contra \"Marzo de 2026\".\n  if (String(json.periodo_facturado || '').trim() === periodoFacturadoStr) continue;\n\n  // 3. Validar datos mínimos\n  if (!json.contact_id || !json.monto) {\n    const filaVacia = !String(json.contact_id || '').trim() && !String(json.monto || '').trim() && !String(json.cliente_nombre || '').trim();\n    if (filaVacia) continue; // fila separadora vacia: saltear sin ruido\n    const faltan = [];\n    if (!json.contact_id) faltan.push('contact_id');\n    if (!json.monto) faltan.push('monto');\n    resultados.push({ json: {\n      cliente_nombre: json.cliente_nombre || '(sin nombre)',\n      contact_id: json.contact_id || '',\n      estado: 'ERROR_DATOS',\n      detalle_error: 'Fila con datos incompletos. Falta(n): ' + faltan.join(', ')\n    }});\n    continue;\n  }\n\n  const currentDate = today.toFormat('yyyy-MM-dd');\n  let expiryDate = '';\n  const vencimientoRaw = String(json.fecha_vencimiento || '').trim();\n\n  try {\n    // 4. Lógica de cálculo de fecha de vencimiento\n    if (/^\\d{1,2}$/.test(vencimientoRaw)) {\n      let dia = parseInt(vencimientoRaw);\n      if (dia > today.daysInMonth) dia = today.daysInMonth;\n      let calcDate = today.set({ day: dia });\n      if (calcDate < today) calcDate = calcDate.plus({ months: 1 });\n      expiryDate = calcDate.toFormat('yyyy-MM-dd');\n    } else if (vencimientoRaw.includes('/')) {\n      const parts = vencimientoRaw.split('/');\n      expiryDate = parts.length === 3 \n        ? `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`\n        : vencimientoRaw;\n    } else {\n      expiryDate = vencimientoRaw || currentDate;\n    }\n\n    // 5. Estructura para Zoho\n    resultados.push({\n      json: {\n        contact_id: json.contact_id,\n        cliente_nombre: json.cliente_nombre,\n        monto: json.monto,\n        descripcion_remito: descripcionFinal, \n        periodo_para_sheets: periodoFacturadoStr, // <--- EXPORTAMOS EL TEXTO PARA SHEETS\n        fecha_vencimiento_final: DateTime.fromISO(expiryDate).toFormat('dd/MM/yyyy'), \n        whatsapp: json.Whatsapp || '',\n        estado: 'EXITO',\n        zoho_body: {\n          customer_id: String(json.contact_id),\n          date: currentDate,\n          expiry_date: expiryDate,\n          line_items: [{\n            description: descripcionFinal, // Esto va al PDF de Zoho\n            rate: parseFloat(String(json.monto).replace(/[^0-9.]/g, '')),\n            quantity: 1\n          }],\n          custom_fields: [{\n            customfield_id: \"<ZOHO_CUSTOMFIELD_ID_WHATSAPP>\",\n            value: json.Whatsapp || ''\n          }]\n        }\n      }\n    });\n  } catch (err) {\n    resultados.push({ json: {\n      cliente_nombre: json.cliente_nombre || '(sin nombre)',\n      contact_id: json.contact_id || '',\n      estado: 'ERROR_DATOS',\n      detalle_error: 'Error calculando fecha de vencimiento: ' + (err.message || String(err))\n    }});\n    continue;\n  }\n}\n\nreturn resultados;"
+      },
+      "name": "Filtrar y Calcular Fechas1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        240
+      ],
+      "executeOnce": false,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Bucle por Cliente1",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -896,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.zohoapis.com/books/v3/estimates?organization_id=<ZOHO_ORG_ID>",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "zohoBooksOAuth2",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.zoho_body }}",
+        "options": {}
+      },
+      "name": "Zoho - Crear Estimación1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -672,
+        96
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 4,
+      "credentials": {
+        "zohoBooksOAuth2": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Zoho Books OAuth2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.zohoapis.com/books/v3/estimates/{{ $json.estimate_id }}/status/sent?organization_id=<ZOHO_ORG_ID>",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "zohoBooksOAuth2",
+        "options": {}
+      },
+      "name": "Zoho - Marcar Enviado1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": false,
+      "credentials": {
+        "zohoBooksOAuth2": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Zoho Books OAuth2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_SHEET_ID>",
+          "mode": "id",
+          "cachedResultName": "Remitos"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1028749099,
+          "mode": "list",
+          "cachedResultName": "Log_Creacion"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.setZone('America/Argentina/Buenos_Aires').toFormat(\"dd 'de' MMMM 'de' yyyy '·' HH:mm 'hs'\") }}",
+            "cliente_nombre": "={{ $('Extraer ID y Validar').item.json.cliente_nombre }}",
+            "estimate_number": "={{ $('Extraer ID y Validar').item.json.estimate_number }}",
+            "monto": "={{ $('Extraer ID y Validar').item.json.monto }}",
+            "fecha_vencimiento": "={{ $('Extraer ID y Validar').item.json.fecha_vencimiento_final }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cliente_nombre",
+              "displayName": "cliente_nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estimate_number",
+              "displayName": "estimate_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monto",
+              "displayName": "monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha_vencimiento",
+              "displayName": "fecha_vencimiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Sheets - Log1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "<CREDENTIAL_ID>",
+          "name": "Google Service Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        272
+      ],
+      "name": "Wait1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c1a988bd-d666-42da-a80d-e38242efb192",
+              "leftValue": "={{ $json.estado }}",
+              "rightValue": "EXITO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1120,
+        240
+      ],
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 25 * *"
+            }
+          ]
+        }
+      },
+      "name": "Día 25 - 08:00 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1792,
+        240
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extraer ID y Validar": {
+      "main": [
+        [
+          {
+            "node": "Evaluar Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluar Estado": {
+      "main": [
+        [
+          {
+            "node": "Zoho - Marcar Enviado1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets - Log Errores API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets - Log Errores API": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets - Marcar Facturado": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets - Leer Clientes1": {
+      "main": [
+        [
+          {
+            "node": "Filtrar y Calcular Fechas1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar y Calcular Fechas1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bucle por Cliente1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Zoho - Crear Estimación1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zoho - Crear Estimación1": {
+      "main": [
+        [
+          {
+            "node": "Extraer ID y Validar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zoho - Marcar Enviado1": {
+      "main": [
+        [
+          {
+            "node": "Sheets - Log1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets - Log1": {
+      "main": [
+        [
+          {
+            "node": "Sheets - Marcar Facturado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Bucle por Cliente1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Bucle por Cliente1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets - Errores de Datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Día 25 - 08:00 AM": {
+      "main": [
+        [
+          {
+            "node": "Sheets - Leer Clientes1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}
